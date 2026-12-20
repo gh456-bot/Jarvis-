@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>JARVIS</title>
+<meta name="claude:search" content="Persönlicher KI-Sprachassistent im futuristischen Stil mit leuchtendem, animiertem Sprachkreis. Man spricht oder schreibt mit dem Assistenten auf Deutsch, er antwortet kurz und liest vor. Bereiche für Firmen, Website-Entwürfe und E-Mail-Entwürfe. Ähnlich einem Sci-Fi-Bordcomputer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#03060f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03060f;--navy:#0a1a33;--panel:rgba(12,30,58,.55);--line:rgba(0,229,255,.18);--cyan:#00e5ff;--cyan2:#5cf2ff;--dim:rgba(0,229,255,.35);--blue:#1e6bff;--ink:#e8f7ff;--mute:#8aa4bf;--faint:#4f6782;--warn:#ffb547;--ok:#38f2a0;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,var(--navy),var(--bg) 55%,#020409);background-attachment:fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1{font:700 26px/1.1 Orbitron,sans-serif;letter-spacing:.18em;margin:0}
+h2{font:600 17px/1.3 Inter,sans-serif;margin:0}
+.sub{font-size:12px;letter-spacing:.12em;color:var(--mute);margin-top:4px}
+main{max-width:560px;margin:0 auto;padding:calc(var(--st) + 18px) 16px calc(var(--sb) + 120px)}
+section{display:none;animation:fade .35s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid currentColor;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--warn);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.ok{color:var(--ok)}.badge.info{color:var(--cyan)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.muted{color:var(--mute)}
+
+/* Orb */
+.orb{--s:min(62vw,250px);position:relative;width:calc(var(--s)*1.25);height:calc(var(--s)*1.25);margin:12px auto;display:grid;place-items:center}
+.orb>*{position:absolute;border-radius:50%}
+.halo{width:var(--s);height:var(--s);background:radial-gradient(circle,rgba(0,229,255,.45),transparent 65%);animation:breathe 4.8s ease-in-out infinite}
+.r1{width:var(--s);height:var(--s);border:1.5px dashed var(--dim);animation:spin 14s linear infinite}
+.r2{width:calc(var(--s)*.82);height:calc(var(--s)*.82);border:2px solid transparent;border-top-color:var(--cyan);border-bottom-color:var(--cyan);animation:spin 22s linear infinite reverse;filter:drop-shadow(0 0 6px var(--cyan))}
+.r3{width:calc(var(--s)*.7);height:calc(var(--s)*.7);border:1px solid rgba(0,229,255,.25);border-left-color:var(--cyan2);animation:spin 14s linear infinite}
+.pulse{width:calc(var(--s)*.9);height:calc(var(--s)*.9);border:1px solid var(--cyan);opacity:0}
+.core{width:calc(var(--s)*.52);height:calc(var(--s)*.52);background:linear-gradient(160deg,#7ff6ff,var(--cyan) 30%,var(--blue) 70%,#061535);box-shadow:0 0 40px rgba(0,229,255,.7),inset 0 0 30px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:4px;animation:core 4.8s ease-in-out infinite}
+.core i{width:4px;height:40%;border-radius:2px;background:rgba(255,255,255,.92);transform:scaleY(.15);transition:transform .14s}
+.orb[data-s=listening] .halo,.orb[data-s=speaking] .halo{animation-duration:1.4s}
+.orb[data-s=listening] .core,.orb[data-s=speaking] .core{animation-duration:1.4s}
+.orb[data-s=thinking] .r1{animation-duration:2.2s}.orb[data-s=thinking] .r2{animation-duration:3.4s}.orb[data-s=thinking] .r3{animation-duration:2.2s}
+.orb:not([data-s=idle]) .pulse{animation:pulse 1.6s ease-out infinite}
+.orb[data-s=listening] .core{background:linear-gradient(160deg,#c9fbff,var(--cyan) 40%,var(--blue))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{opacity:.5;transform:scale(.85)}}
+@keyframes core{50%{transform:scale(1.05)}}
+@keyframes pulse{from{opacity:.6;transform:scale(.8)}to{opacity:0;transform:scale(1.45)}}
+.orbBtn{display:block;margin:0 auto;border-radius:50%}
+
+/* Home */
+.greet{font-size:22px;font-weight:600;margin:22px 0 2px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 6px;text-align:center;font-size:13px;min-height:96px;transition:transform .15s}
+.act:active{transform:scale(.97)}
+.act svg{display:block;margin:0 auto 8px;color:var(--cyan)}
+.label{font-size:12px;letter-spacing:.12em;color:var(--mute);margin:20px 0 8px}
+.sys{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sys:first-child{border:0}
+
+/* Voice */
+#chat{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:rgba(0,229,255,.14);border:1px solid var(--dim);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .src{display:block;margin-top:6px;font-size:13px}
+.msg .src a{color:var(--cyan2);margin-right:10px}
+#state{text-align:center;font-weight:600;min-height:24px}
+.dock{position:sticky;bottom:calc(var(--sb) + 92px);display:flex;gap:8px;align-items:flex-end;background:rgba(5,14,30,.85);border:1px solid var(--line);border-radius:22px;padding:6px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#q{flex:1;background:none;border:0;color:var(--ink);font:16px/1.4 Inter,sans-serif;resize:none;max-height:120px;padding:10px 8px}
+#q::placeholder{color:var(--faint)}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,229,255,.08)}
+.ib.hot{background:var(--cyan);color:var(--bg);box-shadow:0 0 18px var(--cyan)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{border:1px solid var(--dim);border-radius:99px;padding:8px 12px;font-size:13px;color:var(--cyan);min-height:36px}
+.chip[aria-pressed=true]{background:var(--cyan);color:var(--bg)}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:6px 0}
+#kb{border-color:var(--cyan);box-shadow:0 0 20px rgba(0,229,255,.25)}
+#kb ol{margin:8px 0 0;padding-left:20px}#kb li{margin:4px 0}
+#kb details{margin-top:10px;color:var(--mute);font-size:14px}#kb summary{color:var(--cyan);cursor:pointer;min-height:32px}
+.ib.big{width:56px;height:56px}
+
+/* Empty */
+.empty{text-align:center;padding:30px 18px}
+.ring{width:64px;height:64px;border-radius:50%;border:1px solid var(--dim);display:grid;place-items:center;margin:0 auto 14px;color:var(--cyan)}
+.empty p{color:var(--mute);margin:8px 0 12px}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 14px;height:50px;margin:18px 0 10px}
+.search input{flex:1;background:none;border:0;color:var(--ink);font-size:16px}
+
+/* Tab bar */
+nav{position:fixed;left:12px;right:12px;bottom:calc(var(--sb) + 10px);max-width:536px;margin:0 auto;display:flex;background:rgba(5,14,30,.78);border:1px solid var(--line);border-radius:24px;padding:8px 4px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:5}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--faint);text-decoration:none;font-size:10px;font-weight:600;letter-spacing:.06em;min-height:44px;justify-content:center}
+nav a.on{color:var(--cyan)}
+nav a.v span.i{width:46px;height:46px;margin-top:-10px;border-radius:50%;border:1px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);background:rgba(0,229,255,.08)}
+nav a.v.on span.i{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var(--cyan)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+  <section id="home">
+    <h1>J.A.R.V.I.S.</h1><div class="sub">Persönlicher KI-Assistent</div>
+    <div class="greet" id="greet">Hallo, Luca.</div>
+    <div class="muted">Tippe auf den Kreis, um mit mir zu sprechen.</div>
+    <a class="orbBtn" href="#voice" aria-label="Zum Sprachmodus"><div class="orb" data-s="idle"><div class="halo"></div><div class="pulse"></div><div class="r1"></div><div class="r2"></div><div class="r3"></div><div class="core"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></a>
+    <div class="acts">
+      <a class="act" href="#firmen" style="color:inherit;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V5l8-3v19M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/></svg>Firmen finden</a>
+      <a class="act" href="#websites" style="color:inherit;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Website-Entwürfe</a>
+      <a class="act" href="#emails" style="color:inherit;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>E-Mail-Entwürfe</a>
+    </div>
+    <div class="label">Systemstatus · <a href="#setup" style="color:var(--cyan)">Setup</a></div>
+    <div class="card" id="sys"></div>
+  </section>
+
+  <section id="voice">
+    <h1>VOICE</h1><div class="sub">Sprachsteuerung</div>
+    <button class="orbBtn" id="orbBtn" aria-label="Gespräch starten oder beenden"><div class="orb" id="orb" data-s="idle"><div class="halo"></div><div class="pulse"></div><div class="r1"></div><div class="r2"></div><div class="r3"></div><div class="core" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></button>
+    <div id="state">Tippe auf den Kreis und sprich</div>
+    <p class="hint" id="heard"></p>
+    <div class="row">
+      <button class="chip" id="logT" aria-pressed="false">Verlauf zeigen</button>
+      <button class="chip" id="clearB">Verlauf löschen</button>
+    </div>
+    <div id="chat" aria-live="polite" hidden></div>
+  </section>
+
+  <section id="setup">
+    <h1>SETUP</h1><div class="sub">Verbindung zu Claude</div>
+    <div class="card" style="margin-top:22px">
+      <h2>Backend verbinden</h2>
+      <p class="muted" style="margin:6px 0 14px">Einmalig eintragen. Wird nur auf diesem iPhone gespeichert.</p>
+      <label class="muted" for="urlI">Funktions-Adresse (endet auf /functions/v1/jarvis)</label>
+      <div class="search" style="margin:6px 0 14px"><input id="urlI" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://xxxx.supabase.co/functions/v1/jarvis"></div>
+      <label class="muted" for="pinI">Dein JARVIS-PIN</label>
+      <div class="search" style="margin:6px 0 14px"><input id="pinI" type="password" autocomplete="off" placeholder="PIN"></div>
+      <div class="row" style="justify-content:flex-start"><button class="chip" id="saveB" style="background:var(--cyan);color:var(--bg)">Speichern und testen</button></div>
+      <p id="setupMsg" class="muted" style="margin:10px 0 0"></p>
+    </div>
+  </section>
+
+  <section id="firmen">
+    <h1>FIRMEN</h1><div class="sub">Gefundene Unternehmen</div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8aa4bf" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="fq" placeholder="z. B. Restaurants in Krefeld" aria-label="Firmensuche"></div>
+    <div class="card empty"><div class="ring"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V5l8-3v19M12 8h8v13M2 21h20"/></svg></div><h2>Noch keine Unternehmen</h2><p>Hier erscheinen Name, Adresse, Website, Kontakt und warum eine neue Website sinnvoll sein könnte. Nur echte, geprüfte Daten.</p><span class="badge">Folgt in Phase 4</span></div>
+  </section>
+
+  <section id="websites">
+    <h1>WEBSITES</h1><div class="sub">Entwürfe und Vorschauen</div>
+    <div class="card empty" style="margin-top:22px"><div class="ring"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h2>Noch keine Entwürfe</h2><p>Individuelle, mobile Website-Entwürfe mit Öffnungszeiten, Angebot, Kontakt und Standort, mit Vorschau direkt hier.</p><span class="badge">Folgt in Phase 5</span></div>
+    <div class="card"><h2>Nur Entwürfe</h2><p class="muted" style="margin:4px 0 0">Nichts wird automatisch veröffentlicht. Veröffentlichen nur mit deiner Freigabe.</p></div>
+  </section>
+
+  <section id="emails">
+    <h1>E-MAILS</h1><div class="sub">Vorbereitete Nachrichten</div>
+    <div class="card empty" style="margin-top:22px"><div class="ring"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><h2>Noch keine E-Mails</h2><p>Kurze, persönliche E-Mails ohne falsche Behauptungen, mit Hinweis auf den Website-Entwurf.</p><span class="badge">Folgt in Phase 6</span></div>
+    <div class="card"><h2>Versand nur mit Freigabe</h2><p class="muted" style="margin:4px 0 0">JARVIS sendet niemals automatisch. Jede E-Mail braucht deine ausdrückliche Freigabe und die Zustimmung eines Erwachsenen.</p></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <a href="#home" data-t="home"><span class="i"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg></span>HOME</a>
+  <a href="#firmen" data-t="firmen"><span class="i"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 21V5l8-3v19M12 8h8v13M2 21h20"/></svg></span>FIRMEN</a>
+  <a href="#voice" data-t="voice" class="v"><span class="i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>VOICE</a>
+  <a href="#websites" data-t="websites"><span class="i"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>WEBSITES</a>
+  <a href="#emails" data-t="emails"><span class="i"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>E-MAILS</a>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
