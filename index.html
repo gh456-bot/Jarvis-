@@ -103,6 +103,16 @@ nav a.on{color:var(--cyan)}
 nav a.v span.i{width:46px;height:46px;margin-top:-10px;border-radius:50%;border:1px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);background:rgba(0,229,255,.08)}
 nav a.v.on span.i{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var(--cyan)}
 
+/* Video */
+.vwrap{position:relative;width:min(62vw,260px);margin:18px auto 8px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 30px rgba(0,229,255,.18)}
+#vCanvas{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}.vbar i{display:block;height:100%;width:0;background:var(--cyan)}
+.vrange{display:block;width:min(62vw,260px);margin:4px auto;accent-color:var(--cyan)}
+.vform label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.vform input,.vform textarea,.vform select{width:100%;background:rgba(3,6,15,.6);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:16px/1.4 Inter,sans-serif;padding:10px 12px}
+.vform textarea{resize:vertical}
+button:disabled{opacity:.5}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -158,7 +168,41 @@ nav a.v.on span.i{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var
   <section id="websites">
     <h1>WEBSITES</h1><div class="sub">Entwürfe und Vorschauen</div>
     <div class="card empty" style="margin-top:22px"><div class="ring"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h2>Noch keine Entwürfe</h2><p>Individuelle, mobile Website-Entwürfe mit Öffnungszeiten, Angebot, Kontakt und Standort, mit Vorschau direkt hier.</p><span class="badge">Folgt in Phase 5</span></div>
+    <a class="card" href="#video" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;border-color:var(--cyan)"><span class="ring" style="margin:0;flex:none;width:48px;height:48px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span><span><h2>Werbevideo erstellen</h2><span class="muted" style="font-size:14px">15 Sekunden, Hochformat, direkt auf dem iPhone</span></span></a>
     <div class="card"><h2>Nur Entwürfe</h2><p class="muted" style="margin:4px 0 0">Nichts wird automatisch veröffentlicht. Veröffentlichen nur mit deiner Freigabe.</p></div>
+  </section>
+
+  <section id="video">
+    <h1>VIDEO</h1><div class="sub">Werbevideo-Generator</div>
+    <div class="vwrap"><canvas id="vCanvas" width="1080" height="1920" aria-label="Video-Vorschau"></canvas><div class="vbar"><i id="vBar"></i></div></div>
+    <input id="vScene" type="range" min="0" max="15" step=".1" value="1.5" aria-label="Szene in der Vorschau" class="vrange">
+    <div class="row">
+      <button class="chip" id="vPlay">▶ Vorschau</button>
+      <button class="chip" id="vRec" style="background:var(--cyan);color:var(--bg)">Video erstellen</button>
+    </div>
+    <p id="vMsg" class="hint" aria-live="polite"></p>
+    <div class="card" id="vResult" hidden>
+      <h2>Dein Video (Entwurf)</h2>
+      <video id="vOut" controls playsinline style="width:100%;max-height:60vh;border-radius:12px;margin:10px 0;background:#000"></video>
+      <div class="row" style="justify-content:flex-start"><button class="chip" id="vShare">Sichern / Teilen …</button></div>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">„Sichern“ öffnet das iPhone-Teilen-Menü: dort „Video sichern“ wählen. Jarvis veröffentlicht oder versendet nichts selbst.</p>
+    </div>
+    <form class="card vform" id="vForm" onsubmit="return false">
+      <h2>Firmendaten</h2>
+      <p class="muted" style="margin:4px 0 12px;font-size:14px">Nur echte, öffentliche Angaben verwenden. Leere Felder werden im Video weggelassen.</p>
+      <label for="v_name">Name</label><input id="v_name" placeholder="z. B. Pizzeria Bellini">
+      <label for="v_place">Ort / Stadtteil</label><input id="v_place" placeholder="z. B. Mönchengladbach-Hehn">
+      <button class="chip" id="vAsk" type="button" style="margin:2px 0 12px">Jarvis recherchieren lassen</button>
+      <label for="v_theme">Stil</label><select id="v_theme"></select>
+      <label for="v_offerTitle">Überschrift Angebot</label><input id="v_offerTitle" placeholder="leer = passend zum Stil">
+      <label for="v_offer">Angebot (eine Zeile pro Eintrag, Preis mit „|“)</label><textarea id="v_offer" rows="4" placeholder="Margherita | 8,50 €&#10;Salami | 9,50 €"></textarea>
+      <label for="v_hours">Öffnungszeiten (max. 3 Zeilen, „Tage | Zeit“)</label><textarea id="v_hours" rows="3" placeholder="Mo – Fr | 11:30 – 22:00&#10;Sa – So | 12:00 – 23:00"></textarea>
+      <label for="v_ctaKicker">Kleine Zeile über dem Schluss</label><input id="v_ctaKicker" placeholder="z. B. Lieferservice">
+      <label for="v_cta">Schluss-Satz</label><input id="v_cta" placeholder="leer = passend zum Stil">
+      <label for="v_phone">Telefon</label><input id="v_phone" type="tel" placeholder="z. B. 02161 591953">
+      <label for="v_address">Adresse (2 Zeilen)</label><textarea id="v_address" rows="2" placeholder="Straße Nr.&#10;PLZ Ort"></textarea>
+    </form>
+    <div class="card" id="vDraftsCard" hidden><h2>Gespeicherte Video-Entwürfe</h2><div id="vDrafts" style="margin-top:8px"></div></div>
   </section>
 
   <section id="emails">
@@ -177,5 +221,6 @@ nav a.v.on span.i{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var
 </nav>
 
 <script src="app.js"></script>
+<script src="video.js"></script>
 </body>
 </html>
