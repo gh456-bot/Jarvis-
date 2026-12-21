@@ -1,7 +1,7 @@
 // JARVIS – Web-App mit direkter Spracherkennung (Safari / iPhone)
 {
 const $ = id => document.getElementById(id);
-const TABS = ['home','voice','firmen','websites','emails','setup'];
+const TABS = ['home','voice','firmen','websites','emails','setup','video'];
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('jarvis.'+k); return v==null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem('jarvis.'+k, JSON.stringify(v)); }catch{} },
@@ -12,7 +12,7 @@ function show(){
   let t = location.hash.slice(1);
   if (!TABS.includes(t)) t = 'home';
   for (const id of TABS) $(id).classList.toggle('on', id === t);
-  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.t === t);
+  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.t === (t==='video' ? 'websites' : t));
   scrollTo(0,0);
 }
 addEventListener('hashchange', show);
@@ -34,6 +34,7 @@ function renderSys(){
     ['Gesprächsverlauf', 'Auf diesem iPhone'],
     ['Firmensuche','Folgt in Phase 4'],
     ['Website-Generator','Folgt in Phase 5'],
+    ['Werbevideos', window.MediaRecorder ? 'Aktiv' : 'Nicht unterstützt'],
     ['E-Mail-Assistent','Folgt in Phase 6']];
   $('sys').innerHTML = rows.map(([n,s]) => `<div class="sys"><span>${n}</span><span class="badge ${/^(Aktiv|Verbunden|Eingerichtet|Auf)/.test(s)?'ok':''}">${s}</span></div>`).join('');
 }
